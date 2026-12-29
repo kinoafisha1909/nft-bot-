@@ -1017,13 +1017,13 @@ async def main():
             await asyncio.sleep(10)
    app = Flask('')
 
-   @app.route('/')
-   def home():
+@app.route('/')
+def home():
        return "Бот работает!"
 
-   def run_flask():
+def run_flask():
        app.run(host='0.0.0.0', port=10000)
 
-   Thread(target=run_flask).start()
+Thread(target=run_flask).start()
 if __name__ == "__main__":
     asyncio.run(main())
