@@ -5,8 +5,6 @@ import random
 import re
 import string
 import time
-from flask import Flask
-from threading import Thread
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.filters import Command
 from aiogram.types import (
@@ -1001,6 +999,7 @@ async def background_loop():
 
 # ============ ЗАПУСК ============
 async def main():
+        asyncio.create_task(init_app())
     load_data()
     asyncio.create_task(background_loop())
     print("=" * 50)
@@ -1015,15 +1014,17 @@ async def main():
             print("🔄 Сетевая ошибка:", e)
             print("⏳ Переподключение через 10 сек...")
             await asyncio.sleep(10)
-app = Flask('')
+            from aiohttp import web
 
-@app.route('/')
-def home():
- return "Бот работает!"
+async def handle(request):
+    return web.Response(text="Бот работает!")
 
-def run_flask():
- app.run(host='0.0.0.0', port=10000)
-
-Thread(target=run_flask).start()
+async def init_app():
+    app = web.Application()
+    app.router.add_get('/', handle)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, '0.0.0.0', 10000)
+    await site.start()
 if __name__ == "__main__":
  asyncio.run(main())
